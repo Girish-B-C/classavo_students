@@ -11,8 +11,9 @@ module.exports = defineConfig({
     inlineAssets: true,
   },
   e2e: {
-    baseUrl: 'https://www.classavo.com/students',
+    baseUrl: 'https://app.classavo.com/login/',
     specPattern: 'cypress/e2e/**/*.cy.{js,ts}',
+    chromeWebSecurity: false,
     setupNodeEvents(on, config) {
       require('cypress-mochawesome-reporter/plugin')(on);
       // implement node event listeners here

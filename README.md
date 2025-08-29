@@ -10,8 +10,6 @@ The tests simulate a student's journey through the Classavo platform, covering c
 2.  **Course Enrollment:** After successful login, the student enters a course code and password to join a class.
 3.  **Course Dashboard Access:** Upon successful enrollment, the student is redirected to the Course Dashboard, where they should see the course title and a "Start Course" button.
 
-API responses are mocked using `cy.intercept` to ensure test stability and isolate the frontend behavior. This allows us to focus purely on the client-side interactions and UI rendering without relying on a live backend.
-
 ## Assumptions Made
 
 *   **API Endpoints:** Assumed the following API endpoints and their expected responses:

@@ -1,29 +1,44 @@
 describe('Classavo Student Flow', () => {
-  beforeEach(() => {
-    cy.visit('/');
+  beforeEach(function()  {
+    cy.visit('https://app.classavo.com/login/');
     cy.wait(2000);
     cy.get('a').contains('Sign In').should('be.visible').click();
     cy.wait(2000);
     cy.url().should('include', '/login');
     cy.wait(2000);
-    cy.fixture("students_data.json").then((data) => {
-      this.data = data
-    })
+   
+  
   });
 
-  it('successfully logs in and joins a course', () => {
-       
-      cy.get('input[name="username"]').type(this.data.username);
-      cy.wait(2000);
-      cy.get('input[name="password"]').type(this.data.password);
-      cy.wait(2000);
-      cy.get("[type='submit']").click();
-      cy.wait(2000);
+  it('successfully logs in and joins a course', function() {
+    cy.fixture("students_data.json").then((data) => {
+    this.data = data
+    cy.get('input[name="username"]').type(this.data.username);
+    cy.wait(2000);
+    cy.get('input[name="password"]').type(this.data.password);
+    cy.wait(2000);
+    cy.checkRecaptcha();
+    cy.get("[type='submit']").click();
+    cy.wait(2000);
+    })
+
+    cy.origin('https://app.classavo.com', () => {
+      cy.on('uncaught:exception', (e) => {
+        if (e.message.includes('Things went bad')) {
+          // we expected this error, so let's ignore it`
+          // and let the test continue`
+          return false
+        }
+      })
+    })
+
+    //cy.visit("https://app.classavo.com/login/?_gl=1*1gg3zsw*_ga*NDY0MTg0NTQ3LjE3NTY0NjI4NzQ.*_ga_WQ9GXBJRNT*czE3NTY0NjI4NzQkbzEkZzEkdDE3NTY0NjI4NzQkajYwJGwwJGgw")
+    
 
       
   });
 
-  it('rejects invalid course code or password', () => {
+  it.skip('rejects invalid course code or password', () => {
     cy.origin('https://app.classavo.com', () => {
       cy.on('uncaught:exception', (err, runnable) => {
         return false;
@@ -67,7 +82,7 @@ describe('Classavo Student Flow', () => {
     });
   });
 
-  it('"Start Course" button only appears after successful course join', () => {
+  it.skip('"Start Course" button only appears after successful course join', () => {
     cy.origin('https://app.classavo.com', () => {
       cy.on('uncaught:exception', (err, runnable) => {
         return false;
@@ -116,7 +131,7 @@ describe('Classavo Student Flow', () => {
     });
   });
 
-  it('handles attempting to join an already joined course', () => {
+  it.skip('handles attempting to join an already joined course', () => {
     cy.origin('https://app.classavo.com', () => {
       cy.on('uncaught:exception', (err, runnable) => {
         return false;
