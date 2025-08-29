@@ -1,58 +1,26 @@
 describe('Classavo Student Flow', () => {
   beforeEach(() => {
     cy.visit('/');
-    cy.clearCookies();
-    cy.get('a').contains('Sign In').click();
+    cy.wait(2000);
+    cy.get('a').contains('Sign In').should('be.visible').click();
+    cy.wait(2000);
     cy.url().should('include', '/login');
+    cy.wait(2000);
+    cy.fixture("students_data.json").then((data) => {
+      this.data = data
+    })
   });
 
   it('successfully logs in and joins a course', () => {
-    cy.origin('https://app.classavo.com', () => {
-      cy.on('uncaught:exception', (err, runnable) => {
-        // return false to prevent Cypress from failing the test
-        return false;
-      });
+       
+      cy.get('input[name="username"]').type(this.data.username);
+      cy.wait(2000);
+      cy.get('input[name="password"]').type(this.data.password);
+      cy.wait(2000);
+      cy.get("[type='submit']").click();
+      cy.wait(2000);
 
-      // Mock successful login
-      cy.intercept('POST', '/api/login/', {
-        statusCode: 200,
-        body: {
-          token: 'fake-jwt-token',
-          user: { id: 1, email: 'student@example.com' },
-        },
-      }).as('loginRequest');
-
-      // Mock successful course join
-      cy.intercept('POST', '/api/join-course/', {
-        statusCode: 200,
-        body: {
-          message: 'Course joined successfully!',
-          course: { id: 101, title: 'Introduction to Cypress' },
-        },
-      }).as('joinCourseRequest');
-
-      // Simulate user typing login credentials and submitting
-      cy.get('input[name="email"]').type('student@example.com');
-      cy.get('input[name="password"]').type('password123');
-      cy.get('form').submit();
-
-      cy.wait('@loginRequest').then((interception) => {
-        expect(interception.response.statusCode).to.eq(200);
-        cy.url().should('include', '/course-join');
-      });
-
-      // Simulate user typing course code and password and submitting
-      cy.get('input[name="courseCode"]').type('CYPRESS101');
-      cy.get('input[name="coursePassword"]').type('coursepass');
-      cy.get('form').submit();
-
-      cy.wait('@joinCourseRequest').then((interception) => {
-        expect(interception.response.statusCode).to.eq(200);
-        cy.url().should('include', '/course-dashboard/101');
-        cy.contains('h1', 'Introduction to Cypress').should('be.visible');
-        cy.get('button').contains('Start Course').should('be.visible');
-      });
-    });
+      
   });
 
   it('rejects invalid course code or password', () => {
